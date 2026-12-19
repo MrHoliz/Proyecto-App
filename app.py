@@ -60,7 +60,7 @@ class GestorApp(ctk.CTk):
         if messagebox.askyesno(
             "Actualización disponible",
             f"Hay una nueva versión de Proyecto-App ({release['version']}).\n"
-            "¿Quieres descargarla e instalarla ahora?\\n\n"
+            "¿Quieres descargarla e instalarla ahora?\n\n"
             "Si eliges No, volveré a recordártelo la próxima vez que abras la app.",
             parent=self,
         ):
