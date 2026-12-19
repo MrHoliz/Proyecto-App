@@ -14,6 +14,16 @@ Cuando se publica una versión nueva, al abrir la app aparece una pregunta para 
 
 Haz los cambios en `main` y aumenta `VERSION` en [version.py](version.py), por ejemplo de `1.0.0` a `1.0.1`. GitHub Actions construye el ejecutable para Windows y publica una nueva versión con el archivo y su SHA-256. Si el número de versión ya existe, el flujo no reemplaza la versión publicada.
 
+## Compilar manualmente en Windows
+
+Con Python 3.12 instalado, abre PowerShell en la raíz del repositorio y ejecuta:
+
+```powershell
+.\\build.ps1
+```
+
+El resultado estará en `dist\\Proyecto-App.exe`. El archivo se puede copiar y ejecutar por sí solo.
+
 ## Desarrollo local
 
 Con Python 3.12:
