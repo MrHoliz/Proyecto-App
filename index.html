@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora · Proyecto-App</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef2f8;color:#172039;font:16px system-ui,sans-serif}
+main{width:min(100%,480px);padding:36px;background:white;border:1px solid #dce3ef;border-radius:24px;box-shadow:0 20px 60px #17203912}
+.brand{font-size:12px;letter-spacing:2px;font-weight:700;color:#5866d8}h1{font-size:32px;margin:12px 0}p{color:#647087;line-height:1.5}
+label{display:block;font-weight:600;margin:24px 0 8px}input{width:100%;padding:15px;border:1px solid #b9c4d8;border-radius:12px;font:inherit;font-size:20px}
+input:focus-visible,button:focus-visible{outline:3px solid #8d9bff;outline-offset:3px}
+.actions{display:flex;gap:12px;margin-top:24px}button{border:0;border-radius:12px;padding:15px;font:inherit;font-weight:700;cursor:pointer;flex:1;background:#4857d6;color:white}button:hover{background:#3443bd}
+button[value="-"]{background:#e9edff;color:#3443bd}.result{margin-top:24px;padding:20px;background:#f4f6fb;border-radius:14px}.result span{font-size:13px;color:#647087}output{display:block;font-size:32px;font-weight:700;overflow-wrap:anywhere;margin-top:8px}
+#mensaje{color:#b3261e;margin:12px 0 0;min-height:24px}button[type=reset]{background:transparent;color:#647087;width:100%;padding:10px;margin-top:8px}footer{font-size:12px;color:#647087;margin-top:16px;text-align:center}
+@media(max-width:400px){main{padding:24px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">PROYECTO-APP</div>
+<h1>Todo suma.</h1>
+<p>O resta. Introduce dos números y elige tu operación.</p>
+<form id="calculadora" novalidate>
+<label for="primero">Primer número</label>
+<input id="primero" type="text" inputmode="decimal" placeholder="Ej. 12,5" autocomplete="off" aria-describedby="ayuda" required>
+<label for="segundo">Segundo número</label>
+<input id="segundo" type="text" inputmode="decimal" placeholder="Ej. 3" autocomplete="off" aria-describedby="ayuda" required>
+<p id="ayuda">Puedes usar números negativos y decimales con coma o punto.</p>
+<div class="actions"><button type="submit" name="operacion" value="+">+ Sumar</button><button type="submit" name="operacion" value="-">− Restar</button></div>
+<div class="result"><span>RESULTADO</span><output id="resultado" aria-live="polite">—</output></div>
+<p id="mensaje" role="alert"></p>
+<button type="reset">Limpiar</button>
+</form>
+<footer>Simple, sin instalaciones y sin conexión.</footer>
+</main>
+<script>
+"use strict";
+function calcular(a, b, operacion) {
+  function leer(valor) {
+    const texto = valor.trim().replace(",", ".");
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(texto)) throw new Error("Introduce dos números válidos.");
+    if (texto.replace(/\D/g, "").length > 30) throw new Error("Usa hasta 30 dígitos por número.");
+    const negativo = texto.startsWith("-");
+    const partes = texto.replace(/^[+-]/, "").split(".");
+    const decimales = (partes[1] || "").length;
+    return { entero: BigInt((partes[0] || "0") + (partes[1] || "")) * (negativo ? -1n : 1n), decimales };
+  }
+  const x = leer(a), y = leer(b);
+  const escala = Math.max(x.decimales, y.decimales);
+  const primero = x.entero * 10n ** BigInt(escala - x.decimales);
+  const segundo = y.entero * 10n ** BigInt(escala - y.decimales);
+  if (operacion !== "+" && operacion !== "-") throw new Error("Operación no válida.");
+  const total = operacion === "+" ? primero + segundo : primero - segundo;
+  let texto = (total < 0n ? -total : total).toString().padStart(escala + 1, "0");
+  if (escala) texto = (texto.slice(0, -escala) + "." + texto.slice(-escala)).replace(/0+$/, "").replace(/\.$/, "");
+  return (total < 0n ? "-" : "") + texto.replace(".", ",");
+}
+const form = document.querySelector("#calculadora");
+const primero = document.querySelector("#primero");
+const segundo = document.querySelector("#segundo");
+const resultado = document.querySelector("#resultado");
+const mensaje = document.querySelector("#mensaje");
+form.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  try {
+    resultado.textContent = calcular(primero.value, segundo.value, evento.submitter?.value || "+");
+    mensaje.textContent = "";
+  } catch (error) {
+    resultado.textContent = "—";
+    mensaje.textContent = error.message;
+  }
+});
+form.addEventListener("reset", () => {
+  resultado.textContent = "—";
+  mensaje.textContent = "";
+  primero.focus();
+});
+</script>
+</body>
+</html>
